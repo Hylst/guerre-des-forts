@@ -1,0 +1,21 @@
+# Fonctionnalités de La Guerre des Forts
+
+## Version 1.0.0
+
+### Intégration Hylst.Games
+- ✅ Nom français original, base `/guerre-des-forts/`, SEO complet et icônes locales
+- ✅ Crédits visibles à l'accueil et au bilan (Geoffroy Streit, aide IA, graphismes générés par IA)
+- ✅ Interface tactile adaptée 390 x 844 et 320 x 568, commandes de 44 px minimum
+- ✅ Bouton son nommé et état `aria-pressed`, audit axe-core sur accueil, partie et bilan
+- ✅ Tests Vitest et Playwright, CI GitHub Actions
+- ✅ Aucune requête externe au runtime, aucun fichier audio ou image externe
+
+### Jeu
+- ✅ Bataille tactique au tour par tour : Bonnets Rouges contre Écharpes Bleues
+- ✅ Quatre classes : Artilleur Lourd, Tireur d'Élite, Bâtisseur, Lanceur Rapide
+- ✅ Quatre munitions : Classique, Glace, Géante (Artilleur), Appel d'Avalanche
+- ✅ Trois terrains : Cour d'École, Parc aux Sapins, Colline Glacée
+- ✅ Vent tournant, balistique simulée, arc de visée et précision estimée
+- ✅ Forts en neige destructibles, couverture, murs, gel, étourdissement et avalanche
+- ✅ IA heuristique adverse, bilan détaillé et meilleur tireur
+- ✅ Graphismes 3D procéduraux Three.js et audio Web Audio synthétisé

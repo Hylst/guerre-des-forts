@@ -1,0 +1,60 @@
+# Deps & build
+node_modules/
+dist/
+dist-ssr/
+out/
+coverage/
+test-results/
+playwright-report/
+*.local
+.vite/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Secrets, jamais commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets.json
+credentials.json
+.npmrc
+.netrc
+
+# Documents de travail locaux, jamais publies
+docs/
+
+# Fichiers locaux d agents, jamais publies
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+GEMINI.md
+.opencode/
+.claude/
+.agents/
+.cursor/
+.cursorrules
+.windsurfrules
+.github/copilot-instructions.md
+.aider*
+.continue/
+.roo/
+.clinerules
+.mcp.json
+dev_rules.md
+prompts/
+*.prompt.md
+
+# OS & editeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.code-workspace
+*.zip
