@@ -1,5 +1,11 @@
 # Changelog de La Guerre des Forts
 
+## 1.1.0 (23/12/2026)
+
+- Caméra tactile : quatre boutons de 44 px (orbite gauche et droite, zoom avant et arrière) en partie mobile, sans reprendre le pincement de page ; la caméra continue de suivre automatiquement les unités et les tirs.
+- Test E2E mobile 390 x 844 étendu aux boutons de caméra ; parcours du tour complet stabilisé en attendant la fin du projectile avant « Fin du tour ».
+- Documentation source alignée (boutons de caméra tactiles, mouvement réduit).
+
 ## 1.0.0 (23/12/2026)
 
 - Intégration du jeu sous le nom original La Guerre des Forts, à partir de l'archive `snowball-tactics.zip`.
