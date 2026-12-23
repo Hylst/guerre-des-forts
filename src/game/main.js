@@ -5,6 +5,8 @@ import { GameEngine } from './GameEngine.js';
 export function startGame(host) {
   host.classList.add('st-host');
   const engine = new GameEngine(host);
+  const reducedMotion = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  host.dataset.reducedMotion = reducedMotion ? 'true' : 'false';
   const debug = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('debug');
   if (debug) window.__guerre = engine;
   return () => {

@@ -230,3 +230,16 @@ test("mobile 320 x 568 : accueil sans debordement", async ({ browser }) => {
   expect(overflowGame.sw).toBeLessThanOrEqual(overflowGame.cw + 1);
   await context.close();
 });
+
+test("mouvement reduit : attribut pose, aucune erreur", async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const tracked = trackErrors(page);
+  await page.goto("./?debug=1");
+  await expect(page.locator('[data-reduced-motion="true"]')).toHaveCount(1);
+  await page.getByRole("button", { name: /COMMENCER LA BATAILLE/i }).click();
+  await waitForState(page, ["PLAYER_SELECT", "PLAYER_MOVE"]);
+  await expectAxeClean(page, "mouvement reduit");
+  expect(tracked.errors).toEqual([]);
+  expect(tracked.external).toEqual([]);
+});

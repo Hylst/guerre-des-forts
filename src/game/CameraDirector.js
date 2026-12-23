@@ -23,6 +23,7 @@ export class CameraDirector {
     this.followTarget = null;
     this.lastDir = new THREE.Vector3(1, 0, 0);
     this.shakeAmt = 0;
+    this.reducedMotion = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     this.viewShift = 0;
     this._vo = false;
     this.cur = new THREE.Vector3(0, 24, 34);
@@ -100,6 +101,7 @@ export class CameraDirector {
   }
 
   shake(a) {
+    if (this.reducedMotion) return;
     this.shakeAmt = Math.max(this.shakeAmt, a);
   }
 
