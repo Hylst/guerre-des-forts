@@ -84,7 +84,7 @@ test("accueil, credits et accessibilite", async ({ page }) => {
 test("partie, visee, fin de bataille et retour au menu", async ({ page }) => {
   test.slow();
   const tracked = trackErrors(page);
-  await page.goto("./");
+  await page.goto("./?debug=1");
   await page.getByRole("button", { name: /COMMENCER LA BATAILLE/i }).click();
   const started = await waitForState(page, ["PLAYER_SELECT", "PLAYER_MOVE"]);
   expect(started.turn).toBe(1);
@@ -133,7 +133,7 @@ test("mobile 390 x 844 : tactile, visee au doigt et commandes de 44 px", async (
   });
   const page = await context.newPage();
   const tracked = trackErrors(page);
-  await page.goto("./");
+  await page.goto("./?debug=1");
   const overflowMenu = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
   expect(overflowMenu.sw).toBeLessThanOrEqual(overflowMenu.cw + 1);
   await expect(page.getByRole("button", { name: /COMMENCER LA BATAILLE/i })).toBeVisible();
@@ -220,7 +220,7 @@ test("mobile 320 x 568 : accueil sans debordement", async ({ browser }) => {
     deviceScaleFactor: 2,
   });
   const page = await context.newPage();
-  await page.goto("./");
+  await page.goto("./?debug=1");
   const overflow = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
   expect(overflow.sw).toBeLessThanOrEqual(overflow.cw + 1);
   await expect(page.getByRole("button", { name: /COMMENCER LA BATAILLE/i })).toBeVisible();
