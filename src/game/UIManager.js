@@ -2,7 +2,7 @@
 //  UIManager — HUD tactique façon XCOM / Advance Wars (DOM pur, sans framework)
 // ============================================================================
 import * as THREE from 'three';
-import { AMMO, AMMO_KEYS, CLASSES, MAPS, TEAMS, STATE } from './constants.js';
+import { AMMO, AMMO_KEYS, CLASSES, DIFFICULTIES, DIFFICULTY_ORDER, MAPS, TEAMS, STATE } from './constants.js';
 
 const SHIELD_FULL =
   '<svg viewBox="0 0 24 28"><path class="sh-fill" d="M12 1 L22 5 V13 C22 20 17 25 12 27 C7 25 2 20 2 13 V5 Z"/><path class="sh-line" d="M12 1 L22 5 V13 C22 20 17 25 12 27 C7 25 2 20 2 13 V5 Z"/></svg>';
@@ -26,6 +26,7 @@ export class UIManager {
     this.feedItems = [];
     this._v = new THREE.Vector3();
     this.selectedMap = MAPS[0].id;
+    this.selectedDifficulty = 'normal';
     this._build();
   }
 
@@ -59,6 +60,13 @@ export class UIManager {
           <div class="st-maps"></div>
         </div>
         <div class="st-title-bottom">
+          <div class="st-diff" role="group" aria-label="Difficulté de l'adversaire">
+            <span class="st-diff-label">DIFFICULTÉ DE L'ADVERSAIRE</span>
+            <div class="st-diff-opts">
+              ${DIFFICULTY_ORDER.map((id) => `<button class="st-diff-btn" type="button" data-diff="${id}" aria-pressed="${id === this.selectedDifficulty ? 'true' : 'false'}" title="${DIFFICULTIES[id].desc}">${DIFFICULTIES[id].name}</button>`).join('')}
+            </div>
+          </div>
+          <div class="st-record" aria-live="polite"></div>
           <button class="st-start" type="button"><span>COMMENCER LA BATAILLE</span></button>
           <div class="st-title-help">
             <span><kbd>Clic gauche</kbd> sélectionner / se déplacer</span>
@@ -88,6 +96,9 @@ export class UIManager {
         this.h.onMapSelect(m.id);
       });
       maps.appendChild(c);
+    });
+    this.title.querySelectorAll('.st-diff-btn').forEach((button) => {
+      button.addEventListener('click', () => this.h.onDifficultySelect(button.dataset.diff));
     });
     this.title.querySelector('.st-start').addEventListener('click', () => this.h.onStart(this.selectedMap));
 
@@ -294,6 +305,40 @@ export class UIManager {
   setMapSelected(id) {
     this.selectedMap = id;
     this.title.querySelectorAll('.st-map').forEach((c) => c.classList.toggle('sel', c.dataset.id === id));
+  }
+
+  setDifficultySelected(id) {
+    this.selectedDifficulty = DIFFICULTY_ORDER.includes(id) ? id : 'normal';
+    this.title.querySelectorAll('.st-diff-btn').forEach((button) => {
+      const on = button.dataset.diff === this.selectedDifficulty;
+      button.classList.toggle('sel', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  setRecord(stats) {
+    const target = this.title.querySelector('.st-record');
+    if (!target) return;
+    const n = (value) => Math.max(0, Math.floor(Number(value) || 0));
+    const s = stats || {};
+    const matches = n(s.matches);
+    if (!matches) {
+      target.textContent = 'Aucune bataille enregistrée pour le moment.';
+      return;
+    }
+    const plural = (value, word) => `${value} ${word}${value > 1 ? 's' : ''}`;
+    const parts = [];
+    const wins = n(s.wins);
+    const losses = n(s.losses);
+    const draws = n(s.draws);
+    const shots = n(s.shots);
+    const hits = Math.min(n(s.hits), shots);
+    if (wins) parts.push(plural(wins, 'victoire'));
+    if (losses) parts.push(plural(losses, 'défaite'));
+    if (draws) parts.push(plural(draws, 'égalité'));
+    parts.push(plural(matches, 'bataille'));
+    parts.push(`précision ${shots ? Math.round((hits / shots) * 100) + ' %' : '—'}`);
+    target.textContent = parts.join(' · ');
   }
 
   showHUD(v) {

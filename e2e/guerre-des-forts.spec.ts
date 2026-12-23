@@ -81,6 +81,48 @@ test("accueil, credits et accessibilite", async ({ page }) => {
   expect(tracked.external).toEqual([]);
 });
 
+test("difficulte, terrain et statistiques conserves, sauvegarde abimee toleree", async ({ page }) => {
+  test.slow();
+  const tracked = trackErrors(page);
+  await page.goto("./?debug=1");
+  await page.evaluate(() => window.localStorage.removeItem("guerre-des-forts-v1"));
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Confirmé" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".st-record")).toContainText("Aucune bataille");
+  await page.getByRole("button", { name: "Vétéran" }).click();
+  await expect(page.getByRole("button", { name: "Vétéran" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Confirmé" })).toHaveAttribute("aria-pressed", "false");
+  await page.locator('.st-map[data-id="pines"]').click();
+  await expect(page.locator('.st-map[data-id="pines"]')).toHaveClass(/sel/);
+  await expect
+    .poll(async () => page.evaluate(() => JSON.parse(window.localStorage.getItem("guerre-des-forts-v1") || "{}").difficulty))
+    .toBe("hard");
+  const saved = await page.evaluate(() => JSON.parse(window.localStorage.getItem("guerre-des-forts-v1") || "{}"));
+  expect(saved.version).toBe(1);
+  expect(saved.mapId).toBe("pines");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Vétéran" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('.st-map[data-id="pines"]')).toHaveClass(/sel/);
+  await expect
+    .poll(async () =>
+      page.evaluate(() => (window as unknown as { __guerre?: { difficulty?: string } }).__guerre?.difficulty),
+    )
+    .toBe("hard");
+  await page.getByRole("button", { name: /COMMENCER LA BATAILLE/i }).click();
+  await waitForState(page, ["PLAYER_SELECT", "PLAYER_MOVE"]);
+  expect(
+    await page.evaluate(() => (window as unknown as { __guerre?: { mapId?: string } }).__guerre?.mapId),
+  ).toBe("pines");
+  await page.evaluate(() => window.localStorage.setItem("guerre-des-forts-v1", "{broken"));
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Confirmé" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('.st-map[data-id="schoolyard"]')).toHaveClass(/sel/);
+  await expect(page.locator(".st-record")).toContainText("Aucune bataille");
+  await expectAxeClean(page, "accueil apres sauvegarde abimee");
+  expect(tracked.errors).toEqual([]);
+  expect(tracked.external).toEqual([]);
+});
+
 test("partie, visee, fin de bataille et retour au menu", async ({ page }) => {
   test.slow();
   const tracked = trackErrors(page);
@@ -123,24 +165,44 @@ test("partie, visee, fin de bataille et retour au menu", async ({ page }) => {
   expect(tracked.external).toEqual([]);
 });
 
-// Limite assumee : l'ecran de bilan est exerce par l'API de debug, pas par une
-// bataille gagnee. Le tour complet ci-dessus couvre la boucle de jeu reelle.
-test("bilan de victoire via l'API de debug", async ({ page }) => {
+// Limite assumee : la mise en place (seul un adversaire survit, a 1 PV, et
+// alea neutralise) utilise l'API de debug ; la victoire est ensuite declenchee
+// par un vrai tir joueur via le bouton LANCER, sans appeler endMatch.
+test("victoire par un tir reel, statistiques sauvegardees et reprise", async ({ page }) => {
   test.slow();
   const tracked = trackErrors(page);
   await page.goto("./?debug=1");
+  await page.evaluate(() => window.localStorage.removeItem("guerre-des-forts-v1"));
+  await page.reload();
   await page.getByRole("button", { name: /COMMENCER LA BATAILLE/i }).click();
   await waitForState(page, ["PLAYER_SELECT", "PLAYER_MOVE"]);
   await page.evaluate(() => {
-    const api = (window as unknown as { __guerre: { endMatch: (winner: number) => void } }).__guerre;
-    api.endMatch(0);
+    const api = (window as unknown as { __guerre: { units: Array<{ team: number; hp: number; alive: boolean }> } }).__guerre;
+    const enemies = api.units.filter((unit) => unit.team === 1);
+    enemies.forEach((unit, index) => {
+      if (index === 0) unit.hp = 1;
+      else unit.alive = false;
+    });
+    Math.random = () => 0.25;
   });
-  await expect(page.locator(".st-victory")).toBeVisible({ timeout: 10_000 });
+  await page.locator(".st-act", { hasText: "Boule Classique" }).click();
+  const aiming = await waitForState(page, ["PLAYER_AIM"]);
+  expect(aiming.aim?.ammoKey).toBe("classic");
+  await page.locator('.st-aim [data-k="target"]').click();
+  await expect(page.locator(".st-btn-fire")).toBeVisible();
+  await page.locator(".st-btn-fire").click();
+  await expect(page.locator(".st-victory")).toBeVisible({ timeout: 40_000 });
   await expect(page.locator(".st-victory")).toContainText("VICTOIRE DES BONNETS ROUGES");
   await expect(page.locator(".st-victory .st-credits")).toContainText("Geoffroy Streit (Hylst)");
   await expectAxeClean(page, "bilan 1440 x 900");
   await page.getByRole("button", { name: "Menu principal" }).click();
   await expect(page.locator(".st-title")).toBeVisible();
+  await expect(page.locator(".st-record")).toContainText("1 victoire");
+  const saved = await page.evaluate(() => JSON.parse(window.localStorage.getItem("guerre-des-forts-v1") || "{}"));
+  expect(saved.stats.matches).toBe(1);
+  expect(saved.stats.wins).toBe(1);
+  await page.reload();
+  await expect(page.locator(".st-record")).toContainText("1 victoire");
   expect(tracked.errors).toEqual([]);
   expect(tracked.external).toEqual([]);
 });
@@ -159,6 +221,17 @@ test("mobile 390 x 844 : tactile, visee au doigt et commandes de 44 px", async (
   await page.goto("./?debug=1");
   const overflowMenu = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
   expect(overflowMenu.sw).toBeLessThanOrEqual(overflowMenu.cw + 1);
+  const diffBoxes = await page.evaluate(() =>
+    [...document.querySelectorAll(".st-diff-btn")].map((item) => {
+      const r = item.getBoundingClientRect();
+      return { width: r.width, height: r.height };
+    }),
+  );
+  expect(diffBoxes).toHaveLength(3);
+  for (const box of diffBoxes) {
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
   await expect(page.getByRole("button", { name: /COMMENCER LA BATAILLE/i })).toBeVisible();
   await expectAxeClean(page, "accueil 390 x 844");
   await page.getByRole("button", { name: /COMMENCER LA BATAILLE/i }).tap();

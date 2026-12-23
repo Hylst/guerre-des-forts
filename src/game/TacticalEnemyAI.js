@@ -7,6 +7,7 @@
 import {
   AMMO,
   CLASSES,
+  DIFFICULTIES,
   DIRS8,
   dirIndex,
   gauss,
@@ -31,6 +32,12 @@ export class TacticalEnemyAI {
     this.game = game;
     this.team = team;
     this.windEst = [0, 0];
+    this.setDifficulty(game?.difficulty || 'normal');
+  }
+
+  setDifficulty(id) {
+    this.difficulty = DIFFICULTIES[id] ? id : 'normal';
+    this.cfg = DIFFICULTIES[this.difficulty];
   }
 
   get arena() {
@@ -54,7 +61,7 @@ export class TacticalEnemyAI {
     const g = this.game;
     // estimation du vent : l'IA se trompe légèrement, comme un joueur
     const w = this.bal.windKmh;
-    this.windEst = [w[0] * (1 + gauss() * 0.06), w[1] * (1 + gauss() * 0.06)];
+    this.windEst = [w[0] * (1 + gauss() * this.cfg.windErr), w[1] * (1 + gauss() * this.cfg.windErr)];
     await g.delay(0.5);
     let guard = 0;
     while (guard++ < 22 && !g.isOver()) {
@@ -89,7 +96,7 @@ export class TacticalEnemyAI {
         if (!best || c.score > best.score) best = c;
       }
     }
-    if (!best || best.score < 2.5) return null;
+    if (!best || best.score < this.cfg.minScore) return null;
     return best;
   }
 
@@ -353,11 +360,11 @@ export class TacticalEnemyAI {
       }
       case 'shoot': {
         const s = act.shot;
-        const na = u.classId === 'sniper' ? 0.006 : 0.019;
+        const na = (u.classId === 'sniper' ? 0.006 : 0.019) * this.cfg.aimMul;
         await g.performShot(u, {
           az: s.az + gauss() * na,
           el: s.el,
-          power: clamp(s.power * (1 + gauss() * 0.022), 0.05, 1),
+          power: clamp(s.power * (1 + gauss() * this.cfg.powerErr), 0.05, 1),
           ammoKey: s.ammoKey,
           target: s.target,
         });

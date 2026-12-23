@@ -14,6 +14,7 @@ import {
   STATE,
   TEAMS,
   MAPS,
+  DIFFICULTY_ORDER,
   clamp,
   lerp,
   gauss,
@@ -32,6 +33,7 @@ import { Environment } from './Environment.js';
 import { EffectsManager } from './EffectsManager.js';
 import { TacticalOverlay } from './TacticalOverlay.js';
 import { UIManager } from './UIManager.js';
+import { readSave, recordResult, writeSave } from './storage.js';
 
 const PLAYER_STATES = [STATE.PLAYER_SELECT, STATE.PLAYER_MOVE, STATE.PLAYER_BUILD, STATE.PLAYER_AIM];
 const freshCharges = () => [
@@ -57,7 +59,9 @@ export class GameEngine {
     this.tasks = [];
     this.keys = new Set();
     this.time = 0;
-    this.mapId = MAPS[0].id;
+    this.save = readSave();
+    this.difficulty = this.save.difficulty;
+    this.mapId = this.save.mapId;
     this.moveCells = new Map();
     this.buildSet = new Map();
     this.coverDirty = true;
@@ -95,6 +99,7 @@ export class GameEngine {
     this.overlay = new TacticalOverlay(this.scene, this.arena);
     this.cam = new CameraDirector(this.camera, this.arena);
     this.ai = new TacticalEnemyAI(this, 1);
+    this.ai.setDifficulty(this.difficulty);
     this.arena.onBlockDestroyed = () => {
       this.stats.blocks[this.creditTeam]++;
     };
@@ -104,11 +109,8 @@ export class GameEngine {
     this.uiRoot = uiRoot;
     this.ui = new UIManager(uiRoot, {
       onStart: (id) => this.startMatch(id),
-      onMapSelect: (id) => {
-        this.audio.init();
-        this.audio.click();
-        this.loadMap(id);
-      },
+      onMapSelect: (id) => this.selectMap(id),
+      onDifficultySelect: (id) => this.setDifficulty(id),
       onAction: (id) => this.onAction(id),
       onEndTurn: () => this.onEndTurnPressed(),
       onMute: () => this.toggleMute(),
@@ -128,6 +130,10 @@ export class GameEngine {
       onReplay: () => this.startMatch(this.mapId),
       onMenu: () => this.backToMenu(),
     });
+    this.audio.setMuted(this.save.muted);
+    this.ui.setMuted(this.save.muted);
+    this.ui.setDifficultySelected(this.difficulty);
+    this.ui.setRecord(this.save.stats);
 
     // --- événements
     this._on = [];
@@ -186,6 +192,27 @@ export class GameEngine {
   toggleMute() {
     const m = this.audio.toggleMute();
     this.ui.setMuted(m);
+    this.save.muted = m;
+    this.save = writeSave(this.save);
+  }
+
+  selectMap(id) {
+    if (!MAPS.some((m) => m.id === id)) return;
+    this.audio.init();
+    this.audio.click();
+    this.loadMap(id);
+    this.save.mapId = id;
+    this.save = writeSave(this.save);
+  }
+
+  setDifficulty(id) {
+    if (!DIFFICULTY_ORDER.includes(id)) return;
+    this.difficulty = id;
+    this.ai.setDifficulty(id);
+    this.save.difficulty = id;
+    this.save = writeSave(this.save);
+    this.ui.setDifficultySelected(id);
+    this.audio.click();
   }
 
   onResize() {
@@ -252,6 +279,9 @@ export class GameEngine {
     this.ui.showTitle(true);
     this.ui.showHUD(false);
     this.ui.hideVictory();
+    this.ui.setMapSelected(this.mapId);
+    this.ui.setDifficultySelected(this.difficulty);
+    this.ui.setRecord(this.save.stats);
     this.ui.setWind(this.ballistics.wind);
     this.audio.setWind(this.ballistics.wind.strength);
   }
@@ -291,6 +321,8 @@ export class GameEngine {
     this.audio.click();
     this.resetMatchState();
     this.loadMap(mapId);
+    this.save.mapId = mapId;
+    this.save = writeSave(this.save);
     this.ui.showTitle(false);
     this.ui.hideVictory();
     this.ui.showHUD(true);
@@ -1140,7 +1172,11 @@ export class GameEngine {
   }
 
   endMatch(winner) {
+    if (this.over) return;
     this.over = true;
+    this.save = recordResult(this.save, { winner, shots: this.stats.shots[0], hits: this.stats.hits[0] });
+    this.save = writeSave(this.save);
+    this.ui.setRecord(this.save.stats);
     this.setState(STATE.VICTORY_SCREEN);
     this.overlay.clearAll();
     this.overlay.hideAvalancheZone();

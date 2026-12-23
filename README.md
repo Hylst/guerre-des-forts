@@ -8,6 +8,7 @@ Les Bonnets Rouges contre les Écharpes Bleues : quatre classes, des forts en ne
 
 ## Comment jouer
 
+- Avant la bataille, choisissez la difficulté de l'IA (Recrue, Confirmé ou Vétéran) et le terrain. Le bilan du menu conserve victoires, défaites, égalités et précision dans la sauvegarde locale versionnée `guerre-des-forts-v1`.
 - Chaque équipe aligne quatre enfants : Artilleur Lourd, Tireur d'Élite, Bâtisseur et Lanceur Rapide.
 - Chaque tour, chaque enfant dispose de deux points d'action (PA) : se déplacer, construire un mur de neige, se couvrir ou tirer.
 - Sélectionnez une unité, touchez ou cliquez une case de la zone bleue pour vous déplacer.
@@ -34,6 +35,7 @@ Les Bonnets Rouges contre les Écharpes Bleues : quatre classes, des forts en ne
 | Zoomer | Molette | Boutons + et − |
 | Déplacer la caméra | ZQSD ou flèches | Caméra automatique |
 | Fin du tour | Espace ou bouton | Bouton Fin du tour |
+| Difficulté de l'IA | Menu : Recrue, Confirmé, Vétéran | Boutons tactiles de 44 px |
 | Couper le son | M ou bouton son | Bouton son |
 
 ## Structure
@@ -54,7 +56,8 @@ guerre-des-forts-game-development/
 │       ├── main.js          # Point d'entrée et API de debug
 │       ├── GameEngine.js    # Boucle, tours, visée, tirs, victoire
 │       ├── UIManager.js     # Titre, HUD, dock, visée, bilan
-│       ├── constants.js     # Données, classes, munitions, terrains
+│       ├── constants.js     # Données, classes, munitions, terrains, difficultés
+│       ├── storage.js       # Sauvegarde versionnée guerre-des-forts-v1
 │       ├── VoxelArenaManager.js
 │       ├── VoxelSnowGrid.js
 │       ├── SquadUnitEntity.js

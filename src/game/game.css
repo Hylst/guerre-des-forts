@@ -235,6 +235,58 @@
   line-height: 1.3;
   opacity: 0.82;
 }
+.st-diff {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  max-width: 430px;
+}
+.st-diff-label {
+  font-size: clamp(9px, 0.85vw, 11px);
+  letter-spacing: 0.18em;
+  font-weight: 800;
+  color: var(--cyan);
+}
+.st-diff-opts {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+.st-diff-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: #dcecff;
+  font-weight: 800;
+  font-size: clamp(10px, 0.95vw, 13px);
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.st-diff-btn:hover {
+  background: var(--panel2);
+}
+.st-diff-btn.sel {
+  background: linear-gradient(90deg, rgba(30, 90, 190, 0.95), rgba(14, 40, 100, 0.95));
+  box-shadow: inset 0 0 0 2px var(--cyan), 0 0 18px rgba(79, 210, 255, 0.35);
+  color: #fff;
+}
+.st-diff-btn:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+.st-record {
+  font-size: clamp(10px, 0.85vw, 12px);
+  line-height: 1.3;
+  color: #cfe6ff;
+  opacity: 0.9;
+  min-height: 1.3em;
+}
 .st-start {
   position: relative;
   padding: 0;

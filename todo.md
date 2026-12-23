@@ -1,5 +1,12 @@
 # TODO de La Guerre des Forts
 
+## Intégration 1.2.0 (23/12/2026)
+
+- [x] Difficultés d'IA Recrue, Confirmé et Vétéran au menu (trois boutons de 44 px, `aria-pressed`), paramètres de précision, vent, puissance et seuil d'action.
+- [x] Sauvegarde versionnée `guerre-des-forts-v1` (difficulté, terrain, sourdine, statistiques) tolérante aux données abîmées ; bilan affiché au menu.
+- [x] E2E de victoire par un tir réel sans `endMatch`, persistance et reprise ; 14 tests Vitest et 7 E2E Playwright.
+- [x] `check-touch` et `check-save-resilience` étendus à la difficulté et à la sauvegarde.
+
 ## Intégration 1.1.0 (23/12/2026)
 
 - [x] Boutons tactiles de caméra (orbite gauche/droite, zoom avant/arrière) de 44 px, pincement de page préservé.
@@ -17,6 +24,5 @@
 ## Améliorations futures proposées
 
 
-- [ ] Sauvegarde locale des préférences et des statistiques de bataille.
 - [ ] Mode deux joueurs en local sur le même écran.
 - [ ] Nouvelles cartes et variantes de règles.

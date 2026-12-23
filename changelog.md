@@ -1,5 +1,12 @@
 # Changelog de La Guerre des Forts
 
+## 1.2.0 (23/12/2026)
+
+- Trois difficultés d'IA (Recrue, Confirmé, Vétéran) sélectionnables au menu dans un groupe nommé avec trois boutons de 44 px et `aria-pressed` ; l'IA ajuste sa précision, son erreur de vent, sa puissance et son seuil d'action.
+- Sauvegarde locale versionnée `guerre-des-forts-v1` : difficulté, terrain, sourdine et statistiques de bataille (victoires, défaites, égalités, tirs, précision), reprise au lancement et tolérance aux données abîmées ou inconnues.
+- Bilan de bataille affiché au menu ; victoire E2E par un tir réel via le bouton LANCER sans appeler `endMatch` ; 14 tests Vitest et 7 parcours Playwright avec axe-core.
+- Documentation source complète et `check-save-resilience` sur `guerre-des-forts-v1`.
+
 ## 1.1.0 (23/12/2026)
 
 - Caméra tactile : quatre boutons de 44 px (orbite gauche et droite, zoom avant et arrière) en partie mobile, sans reprendre le pincement de page ; la caméra continue de suivre automatiquement les unités et les tirs.

@@ -201,6 +201,38 @@ export const MAPS = [
   },
 ];
 
+export const DIFFICULTIES = {
+  easy: {
+    id: 'easy',
+    name: 'Recrue',
+    desc: 'IA lente et imprécise, idéale pour découvrir la cour.',
+    aimMul: 3.2,
+    powerErr: 0.09,
+    windErr: 0.16,
+    minScore: 6,
+  },
+  normal: {
+    id: 'normal',
+    name: 'Confirmé',
+    desc: 'IA heuristique équilibrée, le réglage de référence.',
+    aimMul: 1,
+    powerErr: 0.022,
+    windErr: 0.06,
+    minScore: 2.5,
+  },
+  hard: {
+    id: 'hard',
+    name: 'Vétéran',
+    desc: 'IA précise et opportuniste, sans cadeau.',
+    aimMul: 0.45,
+    powerErr: 0.01,
+    windErr: 0.03,
+    minScore: 1.4,
+  },
+};
+
+export const DIFFICULTY_ORDER = ['easy', 'normal', 'hard'];
+
 export const DIRS8 = [
   [1, 0],
   [1, 1],
