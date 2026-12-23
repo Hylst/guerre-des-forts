@@ -106,15 +106,18 @@ test("partie, visee, fin de bataille et retour au menu", async ({ page }) => {
   expect(power).toBeCloseTo(0.85, 2);
   await page.locator(".st-btn-fire").click();
   await expect.poll(async () => (await gameState(page)).shots, { timeout: 20_000 }).toBeGreaterThanOrEqual(1);
-  // Tour complet reel : fin du tour joueur, tour de l'IA, retour au joueur.
-  // Le projectile et les animations peuvent etre lents en WebGL logiciel.
+  // Tour complet reel : attendre la fin du projectile et le retour au tour du
+  // joueur avant de cliquer Fin du tour (sinon le clic est refuse pendant
+  // l'animation et le tour n'avance jamais, surtout en WebGL logiciel).
+  await waitForState(page, ["PLAYER_SELECT", "PLAYER_MOVE"], 90_000);
   const endTurn = page.locator(".st-endturn");
-  if (await endTurn.isVisible().catch(() => false)) await endTurn.click();
+  await expect(endTurn).toBeEnabled();
+  await endTurn.click();
   await expect
     .poll(async () => {
       const state = await gameState(page);
       return state.turn > started.turn && ["PLAYER_SELECT", "PLAYER_MOVE"].includes(state.state);
-    }, { timeout: 90_000 })
+    }, { timeout: 120_000 })
     .toBe(true);
   expect(tracked.errors).toEqual([]);
   expect(tracked.external).toEqual([]);
