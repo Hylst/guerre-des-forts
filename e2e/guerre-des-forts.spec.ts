@@ -106,8 +106,28 @@ test("partie, visee, fin de bataille et retour au menu", async ({ page }) => {
   expect(power).toBeCloseTo(0.85, 2);
   await page.locator(".st-btn-fire").click();
   await expect.poll(async () => (await gameState(page)).shots, { timeout: 20_000 }).toBeGreaterThanOrEqual(1);
-  // Le projectile peut mettre plusieurs secondes en WebGL logiciel : on force
-  // la fin de bataille des que le tir est enregistre, sans attendre l'impact.
+  // Tour complet reel : fin du tour joueur, tour de l'IA, retour au joueur.
+  // Le projectile et les animations peuvent etre lents en WebGL logiciel.
+  const endTurn = page.locator(".st-endturn");
+  if (await endTurn.isVisible().catch(() => false)) await endTurn.click();
+  await expect
+    .poll(async () => {
+      const state = await gameState(page);
+      return state.turn > started.turn && ["PLAYER_SELECT", "PLAYER_MOVE"].includes(state.state);
+    }, { timeout: 90_000 })
+    .toBe(true);
+  expect(tracked.errors).toEqual([]);
+  expect(tracked.external).toEqual([]);
+});
+
+// Limite assumee : l'ecran de bilan est exerce par l'API de debug, pas par une
+// bataille gagnee. Le tour complet ci-dessus couvre la boucle de jeu reelle.
+test("bilan de victoire via l'API de debug", async ({ page }) => {
+  test.slow();
+  const tracked = trackErrors(page);
+  await page.goto("./?debug=1");
+  await page.getByRole("button", { name: /COMMENCER LA BATAILLE/i }).click();
+  await waitForState(page, ["PLAYER_SELECT", "PLAYER_MOVE"]);
   await page.evaluate(() => {
     const api = (window as unknown as { __guerre: { endMatch: (winner: number) => void } }).__guerre;
     api.endMatch(0);
