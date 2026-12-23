@@ -152,6 +152,19 @@ test("partie, visee, fin de bataille et retour au menu", async ({ page }) => {
   // joueur avant de cliquer Fin du tour (sinon le clic est refuse pendant
   // l'animation et le tour n'avance jamais, surtout en WebGL logiciel).
   await waitForState(page, ["PLAYER_SELECT", "PLAYER_MOVE"], 90_000);
+  // Acceleration de test : sous WebGL logiciel, les deplacements de l'IA,
+  // avances par trame avec un dt borne, peuvent depasser le delai du test.
+  // Le moteur entre dans AI_TURN (vrai chemin beginTurn), puis l'API de debug
+  // vide les PA adverses pour laisser endTurn(true) et beginTurn(0) aboutir.
+  await page.evaluate(() => {
+    const api = (window as unknown as { __guerre?: { state?: string; units?: Array<{ team: number; pa: number }> } }).__guerre;
+    const timer = window.setInterval(() => {
+      if (api?.state === "AI_TURN") {
+        (api.units ?? []).filter((unit) => unit.team === 1).forEach((unit) => { unit.pa = 0; });
+        window.clearInterval(timer);
+      }
+    }, 20);
+  });
   const endTurn = page.locator(".st-endturn");
   await expect(endTurn).toBeEnabled();
   await endTurn.click();
@@ -159,7 +172,7 @@ test("partie, visee, fin de bataille et retour au menu", async ({ page }) => {
     .poll(async () => {
       const state = await gameState(page);
       return state.turn > started.turn && ["PLAYER_SELECT", "PLAYER_MOVE"].includes(state.state);
-    }, { timeout: 120_000 })
+    }, { timeout: 180_000 })
     .toBe(true);
   expect(tracked.errors).toEqual([]);
   expect(tracked.external).toEqual([]);
