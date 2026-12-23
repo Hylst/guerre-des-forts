@@ -30,9 +30,9 @@ Les Bonnets Rouges contre les Écharpes Bleues : quatre classes, des forts en ne
 | Régler la puissance | Molette, + et - | Curseur de puissance |
 | Lancer | Entrée, F ou bouton LANCER | Bouton LANCER |
 | Changer de cible | Tab | Bouton Cible suivante |
-| Orbiter la caméra | Clic droit ou Q / E | Non disponible au doigt (caméra automatique) |
-| Zoomer | Molette | Non disponible au doigt |
-| Déplacer la caméra | ZQSD ou flèches | Non disponible au doigt |
+| Orbiter la caméra | Clic droit ou Q / E | Boutons ⟲ et ⟳ |
+| Zoomer | Molette | Boutons + et − |
+| Déplacer la caméra | ZQSD ou flèches | Caméra automatique |
 | Fin du tour | Espace ou bouton | Bouton Fin du tour |
 | Couper le son | M ou bouton son | Bouton son |
 
