@@ -1,5 +1,12 @@
 # Changelog de La Guerre des Forts
 
+## 1.3.0 (23/12/2026)
+
+- Volumes Musique et Effets séparés et persistés dans `guerre-des-forts-v1`, sourdine conservée ; bus audio distincts pour le vent et la mélodie d'hiver d'un côté, les bruitages de l'autre.
+- Audio enrichi : mélodie d'hiver procédurale planifiée sur le bus Musique (mélodie, basse douce et grelots) en plus du vent.
+- Qualité graphique Auto, Basse ou Haute persistée et appliquée aussitôt (pixel ratio plafonné, ombres) ; Auto choisit Basse en économie de données ou sur appareil modeste.
+- Panneau Réglages nommé sur l'accueil et dans le HUD, curseurs de 44 px, boutons qualité `aria-pressed`, fermable avec Échap ; 20 tests Vitest et 8 parcours Playwright avec axe-core.
+
 ## 1.2.0 (23/12/2026)
 
 - Trois difficultés d'IA (Recrue, Confirmé, Vétéran) sélectionnables au menu dans un groupe nommé avec trois boutons de 44 px et `aria-pressed` ; l'IA ajuste sa précision, son erreur de vent, sa puissance et son seuil d'action.

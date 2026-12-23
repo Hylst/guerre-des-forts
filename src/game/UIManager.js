@@ -27,6 +27,8 @@ export class UIManager {
     this._v = new THREE.Vector3();
     this.selectedMap = MAPS[0].id;
     this.selectedDifficulty = 'normal';
+    this.settingsOpen = false;
+    this.currentSettings = { music: 0.7, sfx: 0.85, muted: false, quality: 'auto' };
     this._build();
   }
 
@@ -66,7 +68,10 @@ export class UIManager {
               ${DIFFICULTY_ORDER.map((id) => `<button class="st-diff-btn" type="button" data-diff="${id}" aria-pressed="${id === this.selectedDifficulty ? 'true' : 'false'}" title="${DIFFICULTIES[id].desc}">${DIFFICULTIES[id].name}</button>`).join('')}
             </div>
           </div>
-          <div class="st-record" aria-live="polite"></div>
+          <div class="st-title-tools">
+            <div class="st-record" aria-live="polite"></div>
+            <button class="st-settings-open st-title-settings" id="st-settings-open" type="button" aria-label="Réglages" title="Réglages" aria-expanded="false">⚙ Réglages</button>
+          </div>
           <button class="st-start" type="button"><span>COMMENCER LA BATAILLE</span></button>
           <div class="st-title-help">
             <span><kbd>Clic gauche</kbd> sélectionner / se déplacer</span>
@@ -131,6 +136,7 @@ export class UIManager {
         <div class="st-roster t1"></div>
       </div>
       <button class="st-mute" type="button" title="Son (M)" aria-label="Couper le son" aria-pressed="false">🔊</button>
+      <button class="st-mute st-settings-btn" id="st-settings-btn" type="button" title="Réglages" aria-label="Réglages" aria-expanded="false">⚙</button>
       <div class="st-feed"></div>
       <div class="st-aim hidden">
         <div class="st-aim-head"><span class="st-aim-ammo"></span><span class="st-aim-prec"></span></div>
@@ -244,6 +250,84 @@ export class UIManager {
 
     this.toastEl = el('div', 'st-toast');
     r.appendChild(this.toastEl);
+
+    // panneau Reglages (volumes separes et qualite graphique)
+    this.settings = el(
+      'section',
+      'st-settings',
+      `
+      <div class="st-settings-head">
+        <span id="st-settings-heading">Réglages</span>
+        <button class="st-settings-close" id="st-settings-close" type="button" aria-label="Fermer les réglages">✕</button>
+      </div>
+      <label class="st-setting" for="st-music-volume">
+        <span class="st-setting-label">Musique</span>
+        <input id="st-music-volume" type="range" min="0" max="100" step="5" value="70">
+        <output id="st-music-out" for="st-music-volume">70 %</output>
+      </label>
+      <label class="st-setting" for="st-sfx-volume">
+        <span class="st-setting-label">Effets</span>
+        <input id="st-sfx-volume" type="range" min="0" max="100" step="5" value="85">
+        <output id="st-sfx-out" for="st-sfx-volume">85 %</output>
+      </label>
+      <div class="st-setting st-setting-col">
+        <span class="st-setting-label" id="st-quality-label">Qualité graphique</span>
+        <div class="st-qbtns" role="group" aria-labelledby="st-quality-label">
+          <button class="st-qbtn" data-quality="auto" type="button" aria-pressed="true">Auto</button>
+          <button class="st-qbtn" data-quality="low" type="button" aria-pressed="false">Basse</button>
+          <button class="st-qbtn" data-quality="high" type="button" aria-pressed="false">Haute</button>
+        </div>
+      </div>`,
+    );
+    this.settings.id = 'st-settings';
+    this.settings.setAttribute('aria-labelledby', 'st-settings-heading');
+    this.settings.hidden = true;
+    r.appendChild(this.settings);
+    const openers = [this.title.querySelector('.st-title-settings'), this.hud.querySelector('.st-settings-btn')];
+    openers.forEach((btn) => btn && btn.addEventListener('click', () => this.toggleSettings()));
+    this.settings.querySelector('#st-settings-close').addEventListener('click', () => this.toggleSettings(false));
+    const music = this.settings.querySelector('#st-music-volume');
+    const sfx = this.settings.querySelector('#st-sfx-volume');
+    music.addEventListener('input', () => {
+      const v = Number(music.value) / 100;
+      this.settings.querySelector('#st-music-out').textContent = `${Math.round(v * 100)} %`;
+      this.h.onSettings && this.h.onSettings({ music: v });
+    });
+    sfx.addEventListener('input', () => {
+      const v = Number(sfx.value) / 100;
+      this.settings.querySelector('#st-sfx-out').textContent = `${Math.round(v * 100)} %`;
+      this.h.onSettings && this.h.onSettings({ sfx: v });
+    });
+    this.settings.querySelectorAll('.st-qbtn').forEach((btn) => {
+      btn.addEventListener('click', () => this.h.onSettings && this.h.onSettings({ quality: btn.dataset.quality }));
+    });
+  }
+
+  toggleSettings(force) {
+    const open = typeof force === 'boolean' ? force : !this.settingsOpen;
+    this.settingsOpen = open;
+    this.settings.hidden = !open;
+    [this.title.querySelector('.st-title-settings'), this.hud.querySelector('.st-settings-btn')].forEach((btn) => {
+      if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    if (open) {
+      const slider = this.settings.querySelector('#st-music-volume');
+      if (slider) slider.focus({ preventScroll: true });
+    }
+  }
+
+  setSettings(settings) {
+    this.currentSettings = { ...this.currentSettings, ...settings };
+    const music = Math.round(Math.max(0, Math.min(1, Number(this.currentSettings.music))) * 100);
+    const sfx = Math.round(Math.max(0, Math.min(1, Number(this.currentSettings.sfx))) * 100);
+    this.settings.querySelector('#st-music-volume').value = String(music);
+    this.settings.querySelector('#st-music-out').textContent = `${music} %`;
+    this.settings.querySelector('#st-sfx-volume').value = String(sfx);
+    this.settings.querySelector('#st-sfx-out').textContent = `${sfx} %`;
+    this.settings.querySelectorAll('.st-qbtn').forEach((btn) => {
+      btn.setAttribute('aria-pressed', btn.dataset.quality === this.currentSettings.quality ? 'true' : 'false');
+    });
+    this.setMuted(this.currentSettings.muted);
   }
 
   // ------------------------------------------------------------------ unités
@@ -366,6 +450,7 @@ export class UIManager {
   }
 
   setMuted(m) {
+    this.currentSettings.muted = !!m;
     const b = this.q('.st-mute');
     b.textContent = m ? '🔇' : '🔊';
     b.setAttribute('aria-label', m ? 'Activer le son' : 'Couper le son');

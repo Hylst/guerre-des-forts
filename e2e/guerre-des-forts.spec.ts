@@ -181,6 +181,76 @@ test("partie, visee, fin de bataille et retour au menu", async ({ page }) => {
 // Limite assumee : la mise en place (seul un adversaire survit, a 1 PV, et
 // alea neutralise) utilise l'API de debug ; la victoire est ensuite declenchee
 // par un vrai tir joueur via le bouton LANCER, sans appeler endMatch.
+test("reglages : volumes separes, qualite graphique et persistance", async ({ page }) => {
+  test.slow();
+  const tracked = trackErrors(page);
+  await page.goto("./?debug=1");
+  await expect(page.locator(".st-title")).toBeVisible();
+  await page.locator("#st-settings-open").click();
+  await expect(page.locator("#st-settings")).toBeVisible();
+  await expectAxeClean(page, "reglages 1440 x 900");
+  const setRange = async (selector: string, value: number) => {
+    await page.locator(selector).evaluate((el, v) => {
+      const input = el as HTMLInputElement;
+      input.value = String(v);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }, value);
+  };
+  await setRange("#st-music-volume", 30);
+  await setRange("#st-sfx-volume", 50);
+  await page.locator('.st-qbtn[data-quality="low"]').click();
+  await expect(page.locator('.st-qbtn[data-quality="low"]')).toHaveAttribute("aria-pressed", "true");
+  const low = await page.evaluate(() => {
+    const api = (window as unknown as { __guerre: Record<string, any> }).__guerre;
+    const save = JSON.parse(localStorage.getItem("guerre-des-forts-v1") || "{}");
+    return {
+      music: Number(api.audio.musicVolume),
+      sfx: Number(api.audio.sfxVolume),
+      shadows: Boolean(api.renderer.shadowMap.enabled),
+      quality: save.quality,
+      saveMusic: Number(save.music),
+      saveSfx: Number(save.sfx),
+    };
+  });
+  expect(low.music).toBeCloseTo(0.3, 5);
+  expect(low.sfx).toBeCloseTo(0.5, 5);
+  expect(low.shadows).toBe(false);
+  expect(low.quality).toBe("low");
+  expect(low.saveMusic).toBeCloseTo(0.3, 5);
+  expect(low.saveSfx).toBeCloseTo(0.5, 5);
+  await page.locator('.st-qbtn[data-quality="high"]').click();
+  await expect
+    .poll(async () =>
+      page.evaluate(() => Boolean((window as unknown as { __guerre: { renderer: { shadowMap: { enabled: boolean } } } }).__guerre.renderer.shadowMap.enabled)),
+    )
+    .toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#st-settings")).toBeHidden();
+
+  await page.reload();
+  await page.locator("#st-settings-open").click();
+  await expect(page.locator("#st-music-volume")).toHaveValue("30");
+  await expect(page.locator("#st-sfx-volume")).toHaveValue("50");
+  await expect(page.locator('.st-qbtn[data-quality="high"]')).toHaveAttribute("aria-pressed", "true");
+  await page.locator("#st-settings-close").click();
+  await expect(page.locator("#st-settings")).toBeHidden();
+  await page.getByRole("button", { name: /COMMENCER LA BATAILLE/i }).click();
+  await waitForState(page, ["PLAYER_SELECT", "PLAYER_MOVE"]);
+  const restored = await page.evaluate(() => {
+    const api = (window as unknown as { __guerre: Record<string, any> }).__guerre;
+    return {
+      music: Number(api.audio.musicVolume),
+      sfx: Number(api.audio.sfxVolume),
+      shadows: Boolean(api.renderer.shadowMap.enabled),
+    };
+  });
+  expect(restored.music).toBeCloseTo(0.3, 5);
+  expect(restored.sfx).toBeCloseTo(0.5, 5);
+  expect(restored.shadows).toBe(true);
+  expect(tracked.errors).toEqual([]);
+  expect(tracked.external).toEqual([]);
+});
+
 test("victoire par un tir reel, statistiques sauvegardees et reprise", async ({ page }) => {
   test.slow();
   const tracked = trackErrors(page);
@@ -348,6 +418,20 @@ test("mobile 320 x 568 : accueil sans debordement", async ({ browser }) => {
   await page.goto("./?debug=1");
   const overflow = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
   expect(overflow.sw).toBeLessThanOrEqual(overflow.cw + 1);
+  const settingsButton = await page.locator("#st-settings-open").boundingBox();
+  expect(settingsButton).not.toBeNull();
+  expect(settingsButton!.height).toBeGreaterThanOrEqual(44);
+  await page.locator("#st-settings-open").tap();
+  await expect(page.locator("#st-settings")).toBeVisible();
+  const overflowSettings = await page.evaluate(() => {
+    const panel = document.querySelector("#st-settings")!.getBoundingClientRect();
+    return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, left: panel.left, right: panel.right };
+  });
+  expect(overflowSettings.sw).toBeLessThanOrEqual(overflowSettings.cw + 1);
+  expect(overflowSettings.left).toBeGreaterThanOrEqual(0);
+  expect(overflowSettings.right).toBeLessThanOrEqual(321);
+  await page.locator("#st-settings-close").tap();
+  await expect(page.locator("#st-settings")).toBeHidden();
   await expect(page.getByRole("button", { name: /COMMENCER LA BATAILLE/i })).toBeVisible();
   await page.getByRole("button", { name: /COMMENCER LA BATAILLE/i }).tap();
   await waitForState(page, ["PLAYER_SELECT", "PLAYER_MOVE"]);

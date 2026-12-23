@@ -65,6 +65,9 @@ describe("sauvegarde La Guerre des Forts", () => {
       difficulty: "normal",
       mapId: MAPS[0].id,
       muted: false,
+      music: 0.7,
+      sfx: 0.85,
+      quality: "auto",
       stats: { matches: 0, wins: 2, losses: 0, draws: 0, shots: 10, hits: 10 },
     });
   });
@@ -77,12 +80,27 @@ describe("sauvegarde La Guerre des Forts", () => {
         difficulty: "hard",
         mapId: "glacier",
         muted: true,
+        music: 0.4,
+        sfx: 0.6,
+        quality: "low",
         stats: { matches: 3, wins: 2, losses: 1, draws: 0, shots: 14, hits: 9 },
       },
       storage,
     );
     expect(written.difficulty).toBe("hard");
+    expect(written.music).toBe(0.4);
+    expect(written.sfx).toBe(0.6);
+    expect(written.quality).toBe("low");
     expect(readSave(storage)).toEqual(written);
+  });
+
+  it("normalise les volumes entre 0 et 1 et la qualite graphique", () => {
+    const save = normalizeSave({ music: 2, sfx: -1, quality: "ultra" });
+    expect(save.music).toBe(1);
+    expect(save.sfx).toBe(0);
+    expect(save.quality).toBe("auto");
+    const kept = normalizeSave({ music: 0.25, sfx: 0.5, quality: "high" });
+    expect([kept.music, kept.sfx, kept.quality]).toEqual([0.25, 0.5, "high"]);
   });
 
   it("compte les victoires, defaites, egalites et la precision", () => {

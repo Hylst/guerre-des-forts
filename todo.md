@@ -1,5 +1,11 @@
 # TODO de La Guerre des Forts
 
+## Intégration 1.3.0 (23/12/2026)
+
+- [x] Volumes Musique et Effets séparés persistés, bus audio distincts, mélodie d'hiver procédurale (mélodie, basse, grelots).
+- [x] Qualité graphique Auto, Basse ou Haute persistée (pixel ratio, ombres), Auto Basse si économie de données ou appareil modeste.
+- [x] Panneau Réglages nommé sur l'accueil et le HUD, curseurs et boutons de 44 px, fermable avec Échap, testé avec axe-core ; 20 tests Vitest et 8 E2E Playwright.
+
 ## Intégration 1.2.0 (23/12/2026)
 
 - [x] Difficultés d'IA Recrue, Confirmé et Vétéran au menu (trois boutons de 44 px, `aria-pressed`), paramètres de précision, vent, puissance et seuil d'action.

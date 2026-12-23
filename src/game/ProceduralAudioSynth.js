@@ -1,12 +1,23 @@
 // ============================================================================
 //  ProceduralAudioSynth — 100 % Web Audio API, aucun fichier audio
+//  Bus Musique (vent + melodie d'hiver) et Effets separes, volumes persistes.
 // ============================================================================
+
+const UNIT = (value, fallback) => (typeof value === 'number' && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : fallback);
+const MUSIC_MELODY = [587.33, 0, 440, 523.25, 587.33, 0, 698.46, 0, 659.25, 587.33, 0, 523.25, 440, 0, 392, 440];
+const MUSIC_BASS = [146.83, 174.61, 130.81, 164.81];
 
 export class ProceduralAudioSynth {
   constructor() {
     this.ctx = null;
     this.muted = false;
     this.master = null;
+    this.musicBus = null;
+    this.sfxBus = null;
+    this.musicVolume = 0.7;
+    this.sfxVolume = 0.85;
+    this.musicNext = 0;
+    this.musicStep = 0;
     this.windGain = null;
     this.windFilter = null;
     this.windLfo = null;
@@ -30,26 +41,42 @@ export class ProceduralAudioSynth {
     }
     const ctx = this.ctx;
     this.master = ctx.createGain();
-    this.master.gain.value = this.muted ? 0 : 0.75;
+    this.master.gain.value = this.muted ? 0 : 1;
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14;
     comp.ratio.value = 6;
     this.master.connect(comp);
     comp.connect(ctx.destination);
+    this.musicBus = ctx.createGain();
+    this.musicBus.gain.value = this.musicVolume;
+    this.musicBus.connect(this.master);
+    this.sfxBus = ctx.createGain();
+    this.sfxBus.gain.value = this.sfxVolume;
+    this.sfxBus.connect(this.master);
     this._makeBuffers();
     this._startWind();
+    this.musicNext = ctx.currentTime + 0.25;
+    this.musicStep = 0;
   }
 
   resume() {
     if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
   }
 
-  setMuted(m) {
-    this.muted = m;
-    if (this.master && this.ctx) {
-      this.master.gain.cancelScheduledValues(this.ctx.currentTime);
-      this.master.gain.setTargetAtTime(m ? 0 : 0.75, this.ctx.currentTime, 0.05);
+  setVolumes(music, sfx, muted = this.muted) {
+    this.musicVolume = UNIT(music, this.musicVolume);
+    this.sfxVolume = UNIT(sfx, this.sfxVolume);
+    this.muted = !!muted;
+    if (this.ctx) {
+      const t = this.ctx.currentTime;
+      if (this.musicBus) this.musicBus.gain.setTargetAtTime(this.musicVolume, t, 0.04);
+      if (this.sfxBus) this.sfxBus.gain.setTargetAtTime(this.sfxVolume, t, 0.04);
+      if (this.master) this.master.gain.setTargetAtTime(this.muted ? 0 : 1, t, 0.04);
     }
+  }
+
+  setMuted(m) {
+    this.setVolumes(this.musicVolume, this.sfxVolume, m);
   }
 
   toggleMute() {
@@ -118,7 +145,7 @@ export class ProceduralAudioSynth {
     lfo2Gain.connect(gain.gain);
     src.connect(filter);
     filter.connect(gain);
-    gain.connect(this.master);
+    gain.connect(this.musicBus || this.master);
     src.start();
     lfo.start();
     lfo2.start();
@@ -172,7 +199,7 @@ export class ProceduralAudioSynth {
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     src.connect(filter);
     filter.connect(g);
-    g.connect(this.master);
+    g.connect(this.sfxBus || this.master);
     src.start(t0, offset, dur + 0.05);
     src.stop(t0 + dur + 0.08);
     src.onended = () => {
@@ -203,13 +230,55 @@ export class ProceduralAudioSynth {
     g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t0 + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(g);
-    g.connect(this.master);
+    g.connect(this.sfxBus || this.master);
     osc.start(t0);
     osc.stop(t0 + dur + 0.05);
     osc.onended = () => {
       osc.disconnect();
       g.disconnect();
     };
+  }
+
+  // ------------------------------------------------------------------ musique
+  _musicTone(freq, dur, type, gain, at) {
+    if (!this._ok() || !this.musicBus) return;
+    const ctx = this.ctx;
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, at);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), at + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    osc.connect(g);
+    g.connect(this.musicBus);
+    osc.start(at);
+    osc.stop(at + dur + 0.06);
+    osc.onended = () => {
+      osc.disconnect();
+      g.disconnect();
+    };
+  }
+
+  /** Melodie d'hiver douce et gresillements de grelots, planifies a l'avance. */
+  update(dt) {
+    void dt;
+    if (!this._ok() || this.ctx.state !== 'running' || !this.musicBus) return;
+    const now = this.ctx.currentTime;
+    if (this.musicNext < now - 0.5) this.musicNext = now + 0.08;
+    while (this.musicNext < now + 0.35) {
+      const step = this.musicStep % 16;
+      const at = this.musicNext;
+      const freq = MUSIC_MELODY[step];
+      if (freq) {
+        this._musicTone(freq, 0.55, 'triangle', 0.05, at);
+        this._musicTone(freq * 2, 0.32, 'sine', 0.013, at);
+      }
+      if (step % 4 === 0) this._musicTone(MUSIC_BASS[(step / 4) % MUSIC_BASS.length], 1.1, 'triangle', 0.042, at);
+      if (step % 8 === 2) this._musicTone(2093, 0.22, 'sine', 0.012, at);
+      this.musicStep += 1;
+      this.musicNext += 0.42;
+    }
   }
 
   // ------------------------------------------------------------------ sons
@@ -264,7 +333,7 @@ export class ProceduralAudioSynth {
     g.gain.setTargetAtTime(heavy ? 0.5 : 0.28, ctx.currentTime, 0.04);
     src.connect(f);
     f.connect(g);
-    g.connect(this.master);
+    g.connect(this.sfxBus || this.master);
     src.start(ctx.currentTime, Math.random() * 3);
     let stopped = false;
     return {

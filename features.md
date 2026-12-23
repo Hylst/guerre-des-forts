@@ -1,6 +1,6 @@
 # Fonctionnalités de La Guerre des Forts
 
-## Version 1.2.0
+## Version 1.3.0
 
 ### Intégration Hylst.Games
 - ✅ Nom français original, base `/guerre-des-forts/`, SEO complet et icônes locales
@@ -10,6 +10,8 @@
 - ✅ Difficultés de l'IA : Recrue, Confirmé ou Vétéran au menu, trois boutons de 44 px avec `aria-pressed`, persistés
 - ✅ Sauvegarde locale versionnée `guerre-des-forts-v1` : difficulté, terrain, sourdine et statistiques de bataille, tolérante aux données abîmées
 - ✅ Bilan des victoires, défaites, égalités et précision affiché au menu
+- ✅ Volumes Musique et Effets séparés et persistés, sourdine conservée, bus audio distincts et mélodie d'hiver procédurale
+- ✅ Qualité graphique Auto, Basse ou Haute persistée (pixel ratio, ombres), panneau Réglages nommé fermable avec Échap
 - ✅ Bouton son nommé et état `aria-pressed`, audit axe-core sur accueil, partie et bilan
 - ✅ Tests Vitest et Playwright, CI GitHub Actions
 - ✅ Aucune requête externe au runtime, aucun fichier audio ou image externe

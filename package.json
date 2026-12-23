@@ -1,7 +1,7 @@
 {
   "name": "guerre-des-forts",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "La Guerre des Forts : bataille de boules de neige tactique au tour par tour dans une cour d'école en 3D.",
   "type": "module",
   "license": "AGPL-3.0-or-later",

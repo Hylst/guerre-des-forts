@@ -4,6 +4,7 @@
 //  toute donnee abimee ou d'une autre forme retombe sur les valeurs par defaut.
 // ============================================================================
 import { DIFFICULTY_ORDER, MAPS } from './constants.js';
+import { QUALITY_ORDER } from './quality.js';
 
 export const STORAGE_KEY = 'guerre-des-forts-v1';
 
@@ -11,12 +12,16 @@ const MAP_IDS = new Set(MAPS.map((m) => m.id));
 const count = (value, fallback = 0) => (Number.isFinite(value) && value >= 0 ? Math.floor(value) : fallback);
 
 const emptyStats = () => ({ matches: 0, wins: 0, losses: 0, draws: 0, shots: 0, hits: 0 });
+const unitRange = (value, fallback) => (typeof value === 'number' && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : fallback);
 
 export const DEFAULT_SAVE = Object.freeze({
   version: 1,
   difficulty: 'normal',
   mapId: MAPS[0].id,
   muted: false,
+  music: 0.7,
+  sfx: 0.85,
+  quality: 'auto',
   stats: Object.freeze(emptyStats()),
 });
 
@@ -40,6 +45,9 @@ export function normalizeSave(raw) {
     difficulty: DIFFICULTY_ORDER.includes(src.difficulty) ? src.difficulty : DEFAULT_SAVE.difficulty,
     mapId: MAP_IDS.has(src.mapId) ? src.mapId : DEFAULT_SAVE.mapId,
     muted: typeof src.muted === 'boolean' ? src.muted : false,
+    music: unitRange(src.music, DEFAULT_SAVE.music),
+    sfx: unitRange(src.sfx, DEFAULT_SAVE.sfx),
+    quality: QUALITY_ORDER.includes(src.quality) ? src.quality : DEFAULT_SAVE.quality,
     stats: normalizeStats(src.stats),
   };
 }

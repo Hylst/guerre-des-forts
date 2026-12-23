@@ -34,6 +34,7 @@ import { EffectsManager } from './EffectsManager.js';
 import { TacticalOverlay } from './TacticalOverlay.js';
 import { UIManager } from './UIManager.js';
 import { readSave, recordResult, writeSave } from './storage.js';
+import { resolveQuality } from './quality.js';
 
 const PLAYER_STATES = [STATE.PLAYER_SELECT, STATE.PLAYER_MOVE, STATE.PLAYER_BUILD, STATE.PLAYER_AIM];
 const freshCharges = () => [
@@ -129,11 +130,13 @@ export class GameEngine {
       },
       onReplay: () => this.startMatch(this.mapId),
       onMenu: () => this.backToMenu(),
+      onSettings: (patch) => this.applySettings(patch),
     });
-    this.audio.setMuted(this.save.muted);
-    this.ui.setMuted(this.save.muted);
+    this.audio.setVolumes(this.save.music, this.save.sfx, this.save.muted);
     this.ui.setDifficultySelected(this.difficulty);
     this.ui.setRecord(this.save.stats);
+    this.applyQuality(this.save.quality);
+    this.ui.setSettings({ music: this.save.music, sfx: this.save.sfx, muted: this.save.muted, quality: this.save.quality });
 
     // --- événements
     this._on = [];
@@ -194,6 +197,33 @@ export class GameEngine {
     this.ui.setMuted(m);
     this.save.muted = m;
     this.save = writeSave(this.save);
+  }
+
+  applySettings(patch = {}) {
+    const next = {};
+    if (typeof patch.music === 'number' && Number.isFinite(patch.music)) next.music = Math.min(1, Math.max(0, patch.music));
+    if (typeof patch.sfx === 'number' && Number.isFinite(patch.sfx)) next.sfx = Math.min(1, Math.max(0, patch.sfx));
+    if (typeof patch.muted === 'boolean') next.muted = patch.muted;
+    if (['auto', 'low', 'high'].includes(patch.quality)) next.quality = patch.quality;
+    this.save = writeSave({ ...this.save, ...next });
+    this.audio.setVolumes(this.save.music, this.save.sfx, this.save.muted);
+    this.ui.setSettings({ music: this.save.music, sfx: this.save.sfx, muted: this.save.muted, quality: this.save.quality });
+    if (next.quality) this.applyQuality(this.save.quality);
+  }
+
+  applyQuality(choice) {
+    const nav = typeof navigator !== 'undefined' ? navigator : {};
+    const connection = nav.connection || {};
+    const preset = resolveQuality(choice, {
+      hardwareConcurrency: nav.hardwareConcurrency,
+      deviceMemory: nav.deviceMemory,
+      saveData: connection.saveData,
+    });
+    this.quality = preset;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, preset.pixelRatioCap));
+    this.renderer.shadowMap.enabled = preset.shadows;
+    this.renderer.shadowMap.needsUpdate = true;
+    if (this.w && this.h) this.onResize();
   }
 
   selectMap(id) {
@@ -1243,6 +1273,10 @@ export class GameEngine {
   onKeyDown(e) {
     if (this.disposed) return;
     const code = e.code;
+    if (code === 'Escape' && this.ui.settingsOpen) {
+      this.ui.toggleSettings(false);
+      return;
+    }
     this.keys.add(code);
     if (code === 'Space') {
       e.preventDefault();
@@ -1497,6 +1531,7 @@ export class GameEngine {
 
   update(dt) {
     this.runTasks(dt);
+    this.audio.update(dt);
     const wind = this.ballistics.wind;
     this.arena.update(dt);
     for (const u of this.units) u.update(dt, this.time, wind);

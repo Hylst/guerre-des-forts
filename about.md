@@ -9,6 +9,7 @@ Dans une cour d'école enneigée, les Bonnets Rouges affrontent les Écharpes Bl
 Quatre munitions sont disponibles : la Boule Classique illimitée, la Boule de Glace qui gèle la cible, la Boule Géante réservée à l'Artilleur qui pulvérise les blocs et étourdit dans un rayon de 2,5 cases, et l'Appel d'Avalanche qui s'abat au tour suivant sur une zone de 4 x 4. Les forts en neige sont destructibles, les unités à couvert absorbent les tirs rasants et les chutes dans la neige peuvent déclencher des réactions en chaîne. La victoire revient à l'équipe qui garde au moins un enfant debout.
 
 Le jeu se joue au clavier et à la souris sur ordinateur, et au doigt sur mobile et tablette : toucher une unité puis une case pour se déplacer, glisser sur le terrain pour ajuster la visée, régler la puissance au curseur et utiliser les boutons d'action. Sur mobile et tablette, quatre boutons de 44 px orbitent et zooment la caméra. La caméra tactique s'orbite aussi au clic droit, se zoome à la molette et se déplace avec ZQSD ou les flèches. Trois difficultés de l'IA (Recrue, Confirmé, Vétéran) se choisissent au menu ; la difficulté, le terrain, la sourdine et les statistiques de bataille (victoires, défaites, égalités, précision) sont conservés localement dans une sauvegarde versionnée tolérante aux données abîmées.
+Le panneau Réglages règle les volumes Musique et Effets séparément et la qualité graphique (Auto, Basse ou Haute) ; une mélodie d'hiver procédurale complète le vent et les bruitages.
 
 ## Le créateur
 

@@ -9,6 +9,7 @@ Les Bonnets Rouges contre les Écharpes Bleues : quatre classes, des forts en ne
 ## Comment jouer
 
 - Avant la bataille, choisissez la difficulté de l'IA (Recrue, Confirmé ou Vétéran) et le terrain. Le bilan du menu conserve victoires, défaites, égalités et précision dans la sauvegarde locale versionnée `guerre-des-forts-v1`.
+- Le bouton Réglages (accueil ou HUD) règle les volumes Musique et Effets séparément, la qualité graphique Auto, Basse ou Haute et se ferme avec Échap ; tout est conservé dans `guerre-des-forts-v1`.
 - Chaque équipe aligne quatre enfants : Artilleur Lourd, Tireur d'Élite, Bâtisseur et Lanceur Rapide.
 - Chaque tour, chaque enfant dispose de deux points d'action (PA) : se déplacer, construire un mur de neige, se couvrir ou tirer.
 - Sélectionnez une unité, touchez ou cliquez une case de la zone bleue pour vous déplacer.
