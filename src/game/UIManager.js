@@ -155,6 +155,12 @@ export class UIManager {
         </div>
         <div class="st-dock"></div>
         <div class="st-right">
+          <div class="st-cam" role="group" aria-label="Caméra">
+            <button class="st-cam-btn" data-cam="left" type="button" aria-label="Tourner la caméra à gauche">⟲</button>
+            <button class="st-cam-btn" data-cam="right" type="button" aria-label="Tourner la caméra à droite">⟳</button>
+            <button class="st-cam-btn" data-cam="in" type="button" aria-label="Zoomer la caméra">+</button>
+            <button class="st-cam-btn" data-cam="out" type="button" aria-label="Dézoomer la caméra">−</button>
+          </div>
           <button class="st-endturn" type="button"><span>FIN DU TOUR</span><kbd>Espace</kbd></button>
           <div class="st-ctrl">
             <span><kbd>Clic droit</kbd> Orbiter</span>
@@ -166,6 +172,10 @@ export class UIManager {
       </div>`;
     r.appendChild(this.hud);
     this.q = (s) => this.hud.querySelector(s);
+
+    this.hud.querySelectorAll('[data-cam]').forEach((button) => {
+      button.addEventListener('click', () => this.h.onCamera(button.dataset.cam));
+    });
 
     // boussole : graduations
     const ticks = this.q('.c-ticks');

@@ -190,6 +190,22 @@ test("mobile 390 x 844 : tactile, visee au doigt et commandes de 44 px", async (
     expect(act.height).toBeGreaterThanOrEqual(44);
   }
 
+  // Camera tactile : boutons de 44 px qui orbitent et zooment.
+  const camBox = await page.locator('[data-cam="in"]').boundingBox();
+  expect(camBox).not.toBeNull();
+  expect(camBox!.width).toBeGreaterThanOrEqual(44);
+  expect(camBox!.height).toBeGreaterThanOrEqual(44);
+  const distBefore = await page.evaluate(() => Number((window as unknown as { __guerre: { cam: { orbit: { dist: number } } } }).__guerre.cam.orbit.dist));
+  await page.locator('[data-cam="in"]').tap();
+  await expect
+    .poll(async () => page.evaluate(() => Number((window as unknown as { __guerre: { cam: { orbit: { dist: number } } } }).__guerre.cam.orbit.dist)))
+    .toBeLessThan(distBefore);
+  const yawBefore = await page.evaluate(() => Number((window as unknown as { __guerre: { cam: { orbit: { yaw: number } } } }).__guerre.cam.orbit.yaw));
+  await page.locator('[data-cam="left"]').tap();
+  await expect
+    .poll(async () => page.evaluate(() => Number((window as unknown as { __guerre: { cam: { orbit: { yaw: number } } } }).__guerre.cam.orbit.yaw)))
+    .toBeGreaterThan(yawBefore);
+
   await page.locator(".st-act", { hasText: "Boule Classique" }).tap();
   const aiming = await waitForState(page, ["PLAYER_AIM"]);
   expect(aiming.aim?.ammoKey).toBe("classic");

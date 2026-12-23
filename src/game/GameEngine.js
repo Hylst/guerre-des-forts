@@ -117,6 +117,14 @@ export class GameEngine {
         if (this.aim) this.aim.power = clamp(v, 0.05, 1);
       },
       onAimButton: (k) => this.onAimButton(k),
+      onCamera: (action) => {
+        if (this.state === STATE.TITLE) return;
+        if (action === 'left') this.cam.orbitBy(0.35, 0);
+        else if (action === 'right') this.cam.orbitBy(-0.35, 0);
+        else if (action === 'in') this.cam.zoom(0.85);
+        else if (action === 'out') this.cam.zoom(1.18);
+        if (this.cam.mode !== 'tactical' && this.state !== STATE.PLAYER_AIM && this.state !== STATE.PROJECTILE_FLIGHT) this.cam.mode = 'tactical';
+      },
       onReplay: () => this.startMatch(this.mapId),
       onMenu: () => this.backToMenu(),
     });
