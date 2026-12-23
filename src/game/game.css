@@ -17,7 +17,7 @@
   height: 100%;
   display: block;
   outline: none;
-  touch-action: none;
+  touch-action: pinch-zoom;
 }
 .st-root {
   position: absolute;
