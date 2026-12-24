@@ -60,9 +60,10 @@ describe("service worker PWA", () => {
     expect(() => buildServiceWorker({ dist, name: "jeu-test" })).toThrow(/manifest/);
   });
 
-  it("le manifeste public declare les icones et le mode autonome", () => {
+  it("le manifeste public declare les icones et le mode plein ecran", () => {
     const manifest = JSON.parse(readFileSync(resolve("public/manifest.webmanifest"), "utf8"));
-    expect(manifest.display).toBe("standalone");
+    expect(manifest.display).toBe("fullscreen");
+    expect(manifest.display_override[0]).toBe("fullscreen");
     expect(manifest.start_url).toBe("./");
     expect(manifest.scope).toBe("./");
     const sizes = manifest.icons.map((icon) => icon.sizes);

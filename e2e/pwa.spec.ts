@@ -24,7 +24,8 @@ test("PWA : manifeste, service worker et relance hors ligne", async ({ browser }
   });
   expect(manifest.status).toBe(200);
   expect(manifest.type).toContain("application/manifest+json");
-  expect(manifest.data.display).toBe("standalone");
+  expect(manifest.data.display).toBe("fullscreen");
+  expect(manifest.data.display_override[0]).toBe("fullscreen");
   expect(manifest.data.start_url).toBe("./");
   expect(manifest.data.scope).toBe("./");
   expect(manifest.data.icons.map((icon: { sizes: string }) => icon.sizes)).toEqual(
