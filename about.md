@@ -23,6 +23,7 @@ Le panneau Réglages règle les volumes Musique et Effets séparément et la qua
 - Vite 7 avec `vite-plugin-singlefile` et minification Terser
 - Graphismes 3D et effets 100 % procéduraux, sans image externe
 - Audio 100 % Web Audio API : vent, impacts, glace, brouhaha de cour de récré
+- Le jeu est installable comme PWA et se relance hors ligne apres une premiere visite.
 - Tests Vitest et Playwright, audit axe-core, CI GitHub Actions
 
 ## Transparence

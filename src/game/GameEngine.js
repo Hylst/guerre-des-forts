@@ -143,10 +143,14 @@ export class GameEngine {
     this._listen(window, 'resize', () => this.onResize());
     this._listen(window, 'keydown', (e) => this.onKeyDown(e));
     this._listen(window, 'keyup', (e) => this.keys.delete(e.code));
-    this._listen(window, 'blur', () => this.keys.clear());
+    this._listen(window, 'blur', () => {
+      this.keys.clear();
+      this.pointer.down = -1;
+    });
     this._listen(this.canvas, 'pointerdown', (e) => this.onPointerDown(e));
     this._listen(window, 'pointermove', (e) => this.onPointerMove(e));
     this._listen(window, 'pointerup', (e) => this.onPointerUp(e));
+    this._listen(window, 'pointercancel', (e) => this.onPointerUp(e));
     this._listen(this.canvas, 'wheel', (e) => this.onWheel(e), { passive: false });
     this._listen(this.canvas, 'contextmenu', (e) => e.preventDefault());
     const unlock = () => this.audio.init();

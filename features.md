@@ -1,5 +1,12 @@
 # Fonctionnalités de La Guerre des Forts
 
+## Version 1.4.0
+
+- ✅ PWA installable : manifeste, icones 192/512/maskable, service worker avec precache du jeu et hors ligne apres la premiere visite
+- ✅ Cache versionne par hash du contenu et purge des anciens caches a l'activation, sans rechargement force
+- ✅ Zones sures et unites dynamiques sur dock, camera tactile, fin de tour et HUD, `pointercancel` libere les commandes tactiles
+- ✅ 24 tests Vitest et 11 E2E Playwright (hors ligne, matrice mobile et paysage, bureau 1920 x 1080)
+
 ## Version 1.3.0
 
 ### Intégration Hylst.Games
